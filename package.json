@@ -1,0 +1,262 @@
+{
+  "name": "terminal-error-zh",
+  "displayName": "终端报错中文翻译",
+  "description": "终端报错、波浪线诊断、注释与字符串翻成中文；选中文字中英互译、中文一键转代码名、整文件注释批量翻。翻译源 Google 优先、Bing 备用，可配镜像。",
+  "version": "1.3.1",
+  "publisher": "heloy-embedded",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "中文",
+    "翻译",
+    "报错",
+    "终端",
+    "变量命名",
+    "gcc"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onLanguage:c",
+    "onLanguage:cpp",
+    "onLanguage:objective-c",
+    "onLanguage:objective-cpp"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "zhTranslate.smart",
+        "title": "选中就翻：中英互译一键走（中文↔英文）"
+      },
+      {
+        "command": "zhTranslate.toEn",
+        "title": "中译英：把选中的中文换成英文"
+      },
+      {
+        "command": "zhTranslate.toZh",
+        "title": "英译中：把选中的英文换成中文"
+      },
+      {
+        "command": "zhTranslate.replaceSelection",
+        "title": "中英互译：自动判断方向再替换"
+      },
+      {
+        "command": "zhTranslate.nameVariable",
+        "title": "中文变代码名：选中中文直接变变量名（默认格式）"
+      },
+      {
+        "command": "zhTranslate.nameVariablePick",
+        "title": "中文变代码名：五种格式挑一个（小驼峰/大驼峰/下划线/全大写/脊柱）"
+      },
+      {
+        "command": "zhTranslate.translateAllComments",
+        "title": "整文件注释翻成中文（自动备份 .bak）"
+      },
+      {
+        "command": "zhTranslate.diagnostic",
+        "title": "翻光标处的报错/警告（波浪线）"
+      },
+      {
+        "command": "zhTranslate.clipboard",
+        "title": "翻剪贴板里的英文"
+      },
+      {
+        "command": "zhTranslate.changeSource",
+        "title": "切换翻译源（Google / 镜像 / Bing）"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "zhTranslate.smart",
+        "key": "ctrl+alt+z",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "zhTranslate.terminalSelection",
+        "key": "ctrl+alt+t",
+        "when": "terminalFocus"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "zhTranslate.selection",
+        "label": "选中文字翻译"
+      },
+      {
+        "id": "zhTranslate.naming",
+        "label": "中文变代码名"
+      },
+      {
+        "id": "zhTranslate.comments",
+        "label": "注释批量翻译"
+      },
+      {
+        "id": "zhTranslate.misc",
+        "label": "报错 / 剪贴板"
+      }
+    ],
+    "menus": {
+      "terminal/context": [
+        {
+          "command": "zhTranslate.terminalSelection",
+          "when": "terminalFocus",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "zhTranslate.selection",
+          "when": "editorTextFocus",
+          "group": "zhTranslate@0"
+        },
+        {
+          "submenu": "zhTranslate.naming",
+          "when": "editorTextFocus",
+          "group": "zhTranslate@1"
+        },
+        {
+          "submenu": "zhTranslate.comments",
+          "when": "editorTextFocus",
+          "group": "zhTranslate@2"
+        },
+        {
+          "submenu": "zhTranslate.misc",
+          "when": "editorTextFocus",
+          "group": "zhTranslate@3"
+        }
+      ],
+      "zhTranslate.selection": [
+        {
+          "command": "zhTranslate.smart",
+          "when": "editorTextFocus",
+          "group": "1@1"
+        },
+        {
+          "command": "zhTranslate.toEn",
+          "when": "editorTextFocus",
+          "group": "1@2"
+        },
+        {
+          "command": "zhTranslate.toZh",
+          "when": "editorTextFocus",
+          "group": "1@3"
+        },
+        {
+          "command": "zhTranslate.replaceSelection",
+          "when": "editorTextFocus",
+          "group": "1@4"
+        }
+      ],
+      "zhTranslate.naming": [
+        {
+          "command": "zhTranslate.nameVariable",
+          "when": "editorTextFocus",
+          "group": "1@1"
+        },
+        {
+          "command": "zhTranslate.nameVariablePick",
+          "when": "editorTextFocus",
+          "group": "1@2"
+        }
+      ],
+      "zhTranslate.comments": [
+        {
+          "command": "zhTranslate.translateAllComments",
+          "when": "editorTextFocus",
+          "group": "1@1"
+        }
+      ],
+      "zhTranslate.misc": [
+        {
+          "command": "zhTranslate.diagnostic",
+          "when": "editorTextFocus",
+          "group": "1@1"
+        },
+        {
+          "command": "zhTranslate.clipboard",
+          "when": "editorTextFocus",
+          "group": "1@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "终端报错中文翻译",
+      "properties": {
+        "zhTranslate.engine": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "google",
+            "bing"
+          ],
+          "enumDescriptions": [
+            "自动：先 Google，失败再 Bing",
+            "只用 Google",
+            "只用 Bing"
+          ],
+          "default": "auto",
+          "description": "翻译源。默认自动：Google 优先，失败后自动换 Bing。"
+        },
+        "zhTranslate.googleHost": {
+          "type": "string",
+          "default": "clients5.google.com",
+          "description": "Google 翻译域名。默认 clients5.google.com（本机实测不返回 429，比 translate.googleapis.com 稳）。"
+        },
+        "zhTranslate.googleMirror": {
+          "type": "string",
+          "default": "",
+          "description": "Google 镜像域名。留空=不用。填上（如 translate.example.cn）后，优先走这个域名救急。"
+        },
+        "zhTranslate.bingHost": {
+          "type": "string",
+          "default": "cn.bing.com",
+          "description": "Bing 翻译域名，国内可用 cn.bing.com。"
+        },
+        "zhTranslate.targetLanguage": {
+          "type": "string",
+          "default": "zh-CN",
+          "description": "译文语言，默认简体中文 zh-CN。"
+        },
+        "zhTranslate.timeoutMs": {
+          "type": "number",
+          "default": 15000,
+          "description": "单次翻译请求超时（毫秒）。"
+        },
+        "zhTranslate.hoverEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "鼠标悬停时自动把注释、字符串、波浪线诊断翻成中文；停在已选中的文字上还会给出「点这里替换」。改完立刻生效。"
+        },
+        "zhTranslate.namingStyle": {
+          "type": "string",
+          "enum": [
+            "camel",
+            "pascal",
+            "snake",
+            "constant",
+            "kebab"
+          ],
+          "enumDescriptions": [
+            "小驼峰 getUserInfo",
+            "大驼峰 GetUserInfo",
+            "下划线 get_user_info",
+            "全大写常量 GET_USER_INFO",
+            "脊柱 get-user-info"
+          ],
+          "default": "camel",
+          "description": "中文变代码名时默认用哪种格式。"
+        },
+        "zhTranslate.namingMaxWords": {
+          "type": "number",
+          "default": 4,
+          "description": "变量名最多取几个单词。中文说太长会翻出一长串，默认砍到 4 个词。"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+demo.c: In function 'table_len':
+demo.c:6:24: warning: 'sizeof' on array function parameter 'table' will return size of 'const char **' [-Wsizeof-array-argument]
+    6 |     return (int)(sizeof(table) / sizeof(table[0]));
+      |                        ^
+demo.c:4:27: note: declared here
+    4 | int table_len(const char *table[])
+      |               ~~~~~~~~~~~~^~~~~~~
+demo.c: In function 'main':
+demo.c:20:9: warning: suggest parentheses around assignment used as truth value [-Wparentheses]
+   20 |     if (count = 0) {
+      |         ^~~~~

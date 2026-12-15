@@ -1,0 +1,5 @@
+_test/**
+*.vsix
+test-translate.js
+报错.txt
+项目上下文.md
