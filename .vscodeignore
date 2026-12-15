@@ -3,3 +3,5 @@ _test/**
 test-translate.js
 报错.txt
 项目上下文.md
+.gitignore
+DEVELOPMENT.md
