@@ -20,6 +20,14 @@
     "gcc"
   ],
   "main": "./extension.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/appliud/vscode-terminal-zh.git"
+  },
+  "scripts": {
+    "package": "vsce package --no-dependencies --allow-missing-repository",
+    "test": "node _test/manifest-test.js && node _test/comment-test.js && node _test/scan-test.js"
+  },
   "activationEvents": [
     "onStartupFinished",
     "onLanguage:c",

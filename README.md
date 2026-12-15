@@ -70,9 +70,11 @@
 
 ## 五、自检（改完代码想确认没坏）
 
+在扩展根目录打开 PowerShell：
+
 ```powershell
-Set-Location "D:\x\vscode-terminal-zh"
-$env:Path = "C:\msys64\ucrt64\bin;" + $env:Path
+# 如需 gcc 相关用例，先把 gcc 所在目录加进 PATH（按自己的实际路径调整）
+$env:Path = "<gcc 所在目录>;" + $env:Path
 
 node --check extension.js        # 语法
 node _test\comment-test.js       # 注释解析：标签识别、前缀剥离、分行渲染（离线）
@@ -84,22 +86,22 @@ node _test\terminal-test.js      # 终端命令两条路径
 node test-translate.js _test\raw.txt   # 真实 gcc 报错 → 中文，行数是否一一对应
 ```
 
-## 六、重新打包安装
+## 六、重新打包与本地安装
 
 ```powershell
-Set-Location "D:\x\vscode-terminal-zh"
+# 在扩展根目录
 npx --yes @vscode/vsce package --no-dependencies --allow-missing-repository
-& "D:\app\Microsoft VS Code\bin\code.cmd" --install-extension .\terminal-error-zh-1.2.3.vsix --force
+code --install-Extension .\terminal-error-zh-<版本>.vsix --force
 ```
 
 安装后**必须** `Ctrl+Shift+P` → `Developer: Reload Window`（重载窗口）才生效。
-升版本后检查 `C:\Users\Heloy\.vscode\extensions\` 下只能有一个 `heloy-embedded.terminal-error-zh-*` 目录，多出来的旧版本要删掉，否则会弹两段悬停。
+升级后确认 VS Code 扩展目录下只保留一个本扩展版本，多装旧版本会同时激活、悬停弹两段。
 
-## 七、和另外两个翻译插件的关系
+## 七、和其他翻译插件的关系
 
-- `zhangguanghuicoder.translation-auto`（翻译(中英互译)）：能力被本扩展覆盖，可以卸。
-- `intellsmi.comment-translate`（注释翻译）：悬停被本扩展接管（它的 `commentTranslate.hover.enabled` 已设 false）；它的 Markdown 沉浸式预览本扩展不做，想留就留着，互不干扰。
-- `rcc6688899.chtmlCoder`（中文转变量名，96 种格式）：本扩展只做常用的 5 种，够用就不用装它。
+- 翻译(中英互译)类插件：能力基本被本扩展覆盖。
+- 注释翻译类插件：悬停建议关掉它自己的悬停，避免两段译文重叠。
+- 96 种变量格式类插件：本扩展只做常用的 5 种驼峰/下划线/脊柱格式，够用就不用另装。
 
 ## 八、已知限制
 
@@ -112,10 +114,14 @@ npx --yes @vscode/vsce package --no-dependencies --allow-missing-repository
 1. **扩展有没有加载**：`Ctrl+Shift+P` → `Output` → 打开"中文翻译"面板；再按一次 `Ctrl+Alt+Z`。面板有内容就说明扩展在跑。
 2. **直接看错误日志**（最准）：
    ```powershell
-   $d = (Get-ChildItem "C:\Users\Heloy\AppData\Roaming\Code\logs" -Directory | Sort-Object Name -Descending)[0].FullName
+   $d = (Get-ChildItem "$env:APPDATA\Code\logs" -Directory | Sort-Object Name -Descending)[0].FullName
    Select-String -LiteralPath "$d\window1\exthost\exthost.log" -Pattern "terminal-error-zh|provideHover" | Select-Object -Last 20
    ```
-   出现过 `this._provider.provideHover is not a function`，就是扩展把裸函数当悬停提供者注册了——1.2.2 已改成 `{ provideHover }` 对象，这是 1.2.0/1.2.1 悬停全灭的真正原因（裸函数在假 vscode 的单元测试里能跑，VS Code 里不行）。
+   出现 `this._provider.provideHover is not a function`，就是把裸函数当悬停提供者注册了；必须传 `{ provideHover: 函数 }` 对象，否则悬停会全部静默失效。
 3. **语言模式**：`Ctrl+Shift+P` → 更改语言模式，确认是 `C` 不是 `Plain Text`。
 
-MIT License，作者 Heloy。
+## 十、二次开发
+
+见 [DEVELOPMENT.md](DEVELOPMENT.md)：模块划分、翻译链路实测结论、踩坑记录、自检与打包流程。
+
+MIT License。
